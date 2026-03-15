@@ -1,0 +1,10 @@
+http:
+  port: "8083"
+
+database:
+  uhub:
+    host: "localhost"
+    port: "1521"
+    user: "System"
+    password: "![ZrpY8c35IMDJ2NchrKf6cw==]"
+    service: "XE"
