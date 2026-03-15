@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+	<flow name="get:\cases\(nationalID):uhub-sapi-config1">
+		<ee:transform doc:name="Transform Message1" doc:id="601dd3c1-65af-4dbb-8088-2453680c6462" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="corelationID" ><![CDATA[%dw 2.0
+output application/json
+---
+attributes.headers.'x-corelation-id' default uuid()
+]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="4c6dfa20-c2f1-4cab-9930-659543de2417" message='transactionID:#[vars.transactionID],corelationID:#[vars.corelationID],message:"Started update covid case flow",payload:#[payload]' />
+		<set-variable
+  variableName="nationalID"
+  value="#[attributes.uriParams.nationalID]"
+  doc:name="Set nationalID"/>
+		<flow-ref doc:name="Flow Reference" doc:id="dcb0b9cb-21b4-4e74-9217-f7df63ca2aec" name="fetch-case-by-national-id-sub-flow" />
+		<choice doc:name="Choice" doc:id="19d61a1f-e5e1-4b78-a660-076c7ea1bda0" >
+			<when expression="#[sizeOf(payload)&gt;0]" >
+				<ee:transform doc:name="Transform Message" doc:id="da93c706-245c-4c10-b41b-7aed7d403838" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload map(covidCase,indexOfCovidCase)->
+{
+	case_id:covidCase.case_id,
+	source:covidCase.source,
+	case_type:covidCase.case_type,
+	first_name:covidCase.first_name,
+	last_name:covidCase.last_name,
+	email:covidCase.email,
+	phone:covidCase.phone,
+	date_of_birth:covidCase.date_of_birth as String{format:"yyyy-MM-dd"},
+	national_id:covidCase.national_id,
+	national_id_type:covidCase.national_id_type,
+	address:{
+	street_address:covidCase.street_address,
+	city:covidCase.city,
+	state:covidCase.state,
+	postal:covidCase.postal,
+	country:covidCase.country},
+	create_date:now()as String{format:"yyyy-MM-dd"},
+	update_date:now()as String{format:"yyyy-MM-dd"}
+	
+
+	
+	
+	
+	
+	
+}]]></ee:set-payload>
+					</ee:message>
+					<ee:variables />
+				</ee:transform>
+			</when>
+			<otherwise>
+				<raise-error doc:name="Raise error" doc:id="8250cf8c-ba67-4617-8acd-b6c8d1f5ed70" description="THE SERVER HAS  NOT FOUND ANYTHING MATCHING THE REQUEST- URI" type="CUSTOM:CASE_NOT_FOUND"/>
+			</otherwise>
+		</choice>
+		<logger level="INFO" doc:name="End Logger" doc:id="428d816c-d22e-4721-827b-586d6f554164" message='transactionID:#[vars.transactionID],corelationID:#[vars.corelationID],message:"Ended update covid case flow",payload:#[payload]' />
+		<error-handler >
+			<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="78f55800-af99-4ed9-a5e5-30b300b149ed" type="ANY" >
+				<ee:transform doc:name="Transform Message" doc:id="ead36525-7bd3-4501-96fd-3b8bcfaffdfe" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"code":"404",
+	"message":"Resource not found",
+	"description":error.description,
+	"transcationID":vars.transactionID,
+	"dateTime":now() as String{format:"yyyy-MM-dd'T'HH:mm:ss'Z'"}
+	
+}]]></ee:set-payload>
+					</ee:message>
+					<ee:variables >
+						<ee:set-variable variableName="httpStatus" ><![CDATA[404
+]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+			</on-error-continue>
+		</error-handler>
+    
+</flow></mule>

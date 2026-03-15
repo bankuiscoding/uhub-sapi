@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+	<flow name="get:\reports:uhub-sapi-config">
+		<ee:transform doc:name="Set IDs" doc:id="c97f7d3e-79ab-45f9-8ec7-1f7ce2ea8214" >
+			<ee:variables >
+				<ee:set-variable variableName="corelationID" ><![CDATA[
+%dw 2.0
+output application/json
+---
+attributes.headers.'x-corelation-id' default uuid()
+]]></ee:set-variable>
+				<ee:set-variable variableName="transactionID" ><![CDATA[
+%dw 2.0
+output application/json
+---
+attributes.headers.'x-transaction-id' default uuid()
+]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="e4a5e6ff-873d-493e-a508-d89a96c107c6" message="Start | transactionID: #[vars.transactionID] | corelationID: #[vars.corelationID]" />
+		<ee:transform doc:name="Prepare Dynamic SQL" doc:id="8c30118b-ed25-44f4-89ec-be9c1364485f" >
+			<ee:variables >
+				<ee:set-variable variableName="reportsDynamicQuery" ><![CDATA[
+%dw 2.0
+output application/java
+var st = (attributes.queryParams.state default "") as String
+---
+if (st != "") 
+    "SELECT count(*) AS count, case_type, state 
+     FROM cvd_case_master 
+     WHERE upper(state) = '" ++ upper(st) ++ "' 
+     GROUP BY case_type, state"
+else
+    "SELECT count(*) AS count, case_type, state 
+     FROM cvd_case_master 
+     GROUP BY case_type, state"
+        ]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger1" doc:id="6749ada4-2c60-45b5-ba9e-fd6f6db479d7" message="Generated SQL: #[vars.reportsDynamicQuery]" />
+		<flow-ref doc:name="Flow Reference" doc:id="199a1e1d-f4ff-42be-bfdb-92e9d85dad4f" name="fetch-case-reports-sub-flow" />
+		<ee:transform doc:name="Transform DB Result" doc:id="1980e824-a5f8-4e9d-95e9-94cb1b60a339" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[
+%dw 2.0
+output application/json
+
+fun vaccinatedByState(state) =
+    (payload filter (
+        $.STATE == state and $.CASE_TYPE == "vaccinated"
+    )) map ($.COUNT as Number default 0) default [0] reduce ($ + $$)
+
+---
+payload
+    groupBy $.STATE
+    pluck (value, key) -> {
+        state: key,
+        reports: {
+            total:
+                (value map ($.COUNT as Number default 0) reduce ($ + $$) default 0)
+                -
+                (vaccinatedByState(key) default 0),
+
+            breakdown:
+                value
+                    orderBy $.CASE_TYPE
+                    map {
+                        ($.CASE_TYPE default "unknown"):
+                            ($.COUNT as Number default 0)
+                    }
+        }
+    }
+]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger2" doc:id="1cee76c2-bdc1-4694-955c-1e50695ed1fa" message="End | transactionID: #[vars.transactionID] | Response: #[payload]" />
+    
+</flow></mule>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+        http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core
+        http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<error-handler name="global-error-handler"
+                   doc:id="b0ec5d12-1b18-46ce-af04-a8659b558edf">
+
+        <!-- 400 Bad Request -->
+        <on-error-propagate type="APIKIT:BAD_REQUEST"
+                            enableNotifications="true"
+                            logException="true">
+            <set-variable value="#[400]" doc:name="Set http Status 400" doc:id="3fa027ef-965f-46be-93e3-c0ff3a5e28e9" variableName="httpStatus"/>
+			<set-variable value='#["Bad Request"]' doc:name="Set error message" doc:id="f35b4566-fffb-4565-8ce2-e495942ef117" variableName="errorMessage"/>
+			<set-variable value="#[error.desctiption]" doc:name="Set error description" doc:id="6cbccb81-e675-42c5-862e-997216a6dbe2" variableName="errorDesription"/>
+			<flow-ref doc:name="set-global-error-handler-to-subflow" doc:id="6b8cb2ee-04d4-44b1-87d6-2235b75f20f7" name="set-global-error-handler-to-subflow" />
+        </on-error-propagate>
+
+        <!-- 404 Not Found -->
+
+        <!-- 405 Method Not Allowed -->
+        <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED"
+                            enableNotifications="true"
+                            logException="true">
+            <set-variable value="#[405]" doc:name="Set httpStatus 405" doc:id="241d3074-9e84-4038-9fa9-ec3f63ce29a0" variableName="httpStatus"/>
+			<set-variable value='#["Method not allowed"]' doc:name="Set error message" doc:id="98a1934e-65bb-4ea9-ac2c-08dc80b906f5" variableName="errorMessage"/>
+			<set-variable value="#[error.description]" doc:name="Sert error description" doc:id="dbb92655-1590-49cb-b74c-f3d6275828f6" variableName="errorDescription"/>
+			<flow-ref doc:name="set-global-error-handler-to-subflow" doc:id="2b59e26b-cac6-4b4e-b85c-eccdee32e163" name="set-global-error-handler-to-subflow" />
+        </on-error-propagate>
+
+        <!-- 406 Not Acceptable -->
+        <on-error-propagate type="APIKIT:NOT_ACCEPTABLE"
+                            enableNotifications="true"
+                            logException="true">
+			<set-variable value="#[406]" doc:name="Set httpStatus 406" doc:id="40b61d1b-04b6-48bf-bb91-70174f7e60c3" variableName="httpStatus" />
+			<set-variable value='#["Not acceptable"]' doc:name="Set error message" doc:id="bec10e15-62d7-4ab9-b487-199e08abf10d" variableName="errorMessage" />
+			<set-variable value="#[error.description]" doc:name="Sert error description" doc:id="2ece4db2-1b07-49b1-ac43-c8f692e8688d" variableName="errorDescription" />
+			<flow-ref doc:name="set-global-error-handler-to-subflow" doc:id="98aa582b-c7cb-452e-ae6b-d7b553391ec9" name="set-global-error-handler-to-subflow" />
+        </on-error-propagate>
+
+        <!-- 415 Unsupported Media Type -->
+        <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE"
+                            enableNotifications="true"
+                            logException="true">
+			<set-variable value="#[415]" doc:name="Set httpStatus 415" doc:id="d03f7d70-4c1c-4057-8f83-424098ba106e" variableName="httpStatus" />
+			<set-variable doc:name="Set error message" doc:id="fa6a0dea-421b-4ade-9228-2d8abd771cfb" variableName="errorMessage" value='#["Unsupported media type"]'/>
+			<set-variable value="#[error.description]" doc:name="Sert error description" doc:id="a93105d0-1c8f-4f1a-8a5d-c7ebcc5989af" variableName="errorDescription" />
+			<flow-ref doc:name="set-global-error-handler-to-subflow" doc:id="76162a8b-c50c-425b-8c46-fd22a8f2c67b" name="set-global-error-handler-to-subflow" />
+        </on-error-propagate>
+
+        <!-- 501 Not Implemented -->
+        <on-error-propagate type="APIKIT:NOT_IMPLEMENTED"
+                            enableNotifications="true"
+                            logException="true">
+			<set-variable value="#[501]" doc:name="Set httpStatus 501" doc:id="d86f6bdc-47e7-477f-be32-3a23ccd5ac9e" variableName="httpStatus" />
+			<set-variable value='#["Not Implemented"]' doc:name="Set error message" doc:id="a2077eb2-d796-4a9b-9af1-394225a08a53" variableName="errorMessage" />
+			<set-variable value="#[error.description]" doc:name="Sert error description" doc:id="b73b71fc-4082-4b38-999f-8f174a119d29" variableName="errorDescription" />
+			<flow-ref doc:name="set-global-error-handler-to-subflow" doc:id="5ca2ec1d-03dd-40ef-8f2e-7f6631855d64" name="set-global-error-handler-to-subflow" />
+        </on-error-propagate>
+
+        <!-- 503 Service Unavailable -->
+        <on-error-propagate
+            type="DB:CONNECTIVITY, HTTP:BAD_GATEWAY, MULE:CONNECTIVITY"
+            enableNotifications="true"
+            logException="true"
+            doc:name="On Error Propagate - Service Unavailable">
+
+            <set-variable value="#[503]" doc:name="Set httpStatus 503" doc:id="7a4e2981-572d-4118-8a2e-cd0fb8c976aa" variableName="httpStatus"/>
+			<set-variable value='#["Service unavailable"]' doc:name="Set error message" doc:id="87821f70-774c-4fed-a64d-46655bc21c15" variableName="errorMessage"/>
+			<set-variable value="#[error.description]" doc:name="Set error description" doc:id="1968ea30-c191-475d-b890-c0fc66089cab" variableName="errorDescription"/>
+			<flow-ref doc:name="set-global-error-handler-to-subflow" doc:id="a1b16960-723b-4972-bfa8-c4f3c02dc251" name="set-global-error-handler-to-subflow" />
+        </on-error-propagate>
+
+        <!-- 500 Internal Server Error -->
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="da6d7417-33c0-4027-a2ef-f7693bbdcca5" type="APIKIT:NOT_FOUND" >
+			<set-variable value="#[404]" doc:name="Set httpStatus 404" doc:id="e5f9e419-11a4-457d-8d47-48096896ec16" variableName="httpStatus"/>
+			<set-variable value='#["Resource not found"]' doc:name="Set errorMessage" doc:id="764c7efe-1167-4361-93aa-4c2b2f51eda1" variableName="errorMessage"/>
+			<set-variable value="#[error.description]" doc:name="Set error description" doc:id="70af0a51-a617-4a16-bf5a-2cc8c24cb30e" variableName="errorDescription"/>
+			<flow-ref doc:name="set-global-error-handler-to-subflow" doc:id="562898ca-bd4b-4ed7-baf6-d2c1126cb42b" name="set-global-error-handler-to-subflow" />
+		</on-error-propagate>
+
+   
+
+		
+		<on-error-propagate type="ANY" enableNotifications="true" logException="true" doc:name="On Error Propagate - Internal Server Error">
+			<set-variable value="#[500]" doc:name="Set httpStatus 500" doc:id="cd7a6535-ea72-4bea-b330-d5e10c32e5c3" variableName="httpStatus" />
+			<set-variable doc:name="Set error message" doc:id="69deac36-6d39-4584-91f5-fa85192c0f34" variableName="errorMessage" value='#["Internal service error"]' />
+			<set-variable value="#[error.description]" doc:name="Set error description" doc:id="cb5fe972-1944-48d9-9585-22c02b1ef7a6" variableName="errorDescription" />
+			<flow-ref doc:name="set-global-error-handler-to-subflow" doc:id="a830168b-f9ed-4230-808b-70d595a07192" name="set-global-error-handler-to-subflow" />
+        </on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="0d231c8b-f309-4edf-a41e-655e0f794dd9" type="ANY">
+			<set-variable value="#[401]" doc:name="Set httpStatus 401" doc:id="3b718e62-990f-48c5-95fb-b18b4ae9ffe2" variableName="httpStatus" />
+			<set-variable value='#["Security exception occurred"]' doc:name="Set error message" doc:id="cfe5158c-5f3f-42f7-bbbc-5fc4c9584c4c" variableName="errorMessage" />
+			<set-variable value="#[error.description]" doc:name="Set error description" doc:id="e6aec695-ba1f-48a6-a495-0163073a35a1" variableName="errorDescription" />
+			<flow-ref doc:name="set-global-error-handler-to-subflow" doc:id="76761720-c8b7-4ac7-a413-bc36cb1b1a1a" name="set-global-error-handler-to-subflow" />
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="bb079d64-1897-4515-bc23-3903f6ebe6a6" type="ANY">
+			<set-variable value="#[504]" doc:name="Set httpStatus 504" doc:id="956d7dc7-3563-455a-8946-c78af2d480ec" variableName="httpStatus" />
+			<set-variable value='#["Timeout occurred to process the request"]' doc:name="Set error message" doc:id="ddd330b3-d5d1-43bf-98b0-22ef09e10ddf" variableName="errorMessage" />
+			<set-variable value="#[error.description]" doc:name="Set error description" doc:id="13d9d77f-b76e-40fb-bc73-27b6c90a143f" variableName="errorDescription" />
+			<flow-ref doc:name="set-global-error-handler-to-subflow" doc:id="72de7379-0d91-445f-8ba0-b270b28ca274" name="set-global-error-handler-to-subflow" />
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="63c5d25e-80f7-4882-9c37-0914563e07e6" type="ANY">
+			<set-variable value="#[429]" doc:name="Set httpStatus 429" doc:id="b39a6112-9adf-4893-92f5-9bb00c286eab" variableName="httpStatus" />
+			<set-variable value='#["Too Many Request for given amount of time"]' doc:name="Set error message" doc:id="6cde6294-aea7-4d18-babe-88882847b75a" variableName="errorMessage" />
+			<set-variable value="#[error.description]" doc:name="Set error description" doc:id="1e482cab-5e44-48f1-8050-c90d08caf602" variableName="errorDescription" />
+			<flow-ref doc:name="set-global-error-handler-to-subflow" doc:id="d35183af-c9bd-4387-b118-06d020f5b357" name="set-global-error-handler-to-subflow" />
+		</on-error-propagate>
+     
+	 </error-handler>
+	<sub-flow name="set-global-error-handler-to-subflow" doc:id="9943feab-f6d0-4db2-af50-4b002feb1782">
+		<ee:transform doc:name="Init Variable" doc:id="9dff63f5-701e-477b-b1bd-147be461411c">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/java
+---
+
+	if(vars.errorDescription?)
+	vars.errorDescription
+	else
+	    error.exception.detailMessage
+	
+]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<ee:transform doc:name="Error Response" doc:id="37112a9a-5094-4312-8d62-5c1ad1b0ff37">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json encoding="UTF-8", skipNullOn="everywhere"
+---
+{
+    code: vars.httpStatus,
+    message: if (vars.errorMessage != null)
+                vars.errorMessage
+             else
+                error.errorType.identifier,
+    description: if (vars.errorDescription != null)
+                    vars.errorDescription
+                 else
+                    error.description,
+    transactionID: vars.transactionID,
+    dateTime: now() as String { format: "yyyy-MM-dd'T'HH:mm:ss'Z'" }
+}
+]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="ERROR" doc:name="Logger" doc:id="1d5dd1a6-c0da-4cdf-af59-271276347159" message='Transaction[#[vars.transactionId]]-Error Code[#[vars.httpStatus]]-Error Message[#[error.errorType.identifier  default ""]]' />
+	</sub-flow>
+</mule>
